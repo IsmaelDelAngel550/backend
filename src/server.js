@@ -1,7 +1,12 @@
 /**
  * Servidor principal de la Red Social Privada Universitaria.
  * Inicializa Express, Socket.io, rutas y middlewares.
+ *
+ * dotenv se carga aquí, como primer paso, antes de cualquier otro módulo.
+ * En Dokploy las variables ya están inyectadas por el sistema; dotenv
+ * simplemente no encontrará .env y no hará nada (sin errores).
  */
+require('dotenv').config();
 
 const express = require('express');
 const http = require('http');
