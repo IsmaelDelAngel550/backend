@@ -11,4 +11,6 @@ COPY . .
 
 EXPOSE 3000
 
+VOLUME ["/app/uploads"]
+
 CMD ["node", "src/server.js"]
