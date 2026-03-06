@@ -54,6 +54,24 @@ const AuthController = {
       next(error);
     }
   },
+  /**
+   * POST /api/auth/admin/login
+   * Inicia sesión de un administrador.
+   */
+  async adminLogin(req, res, next) {
+    try {
+      const { email, password } = req.body;
+      const result = await AuthService.loginAdmin(email, password);
+      return res.status(200).json({
+        success: true,
+        message: 'Inicio de sesión exitoso.',
+        token: result.token,
+        data: result.admin,
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
 };
 
 module.exports = AuthController;

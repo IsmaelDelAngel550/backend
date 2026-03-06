@@ -6,6 +6,7 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const StudentModel = require('../models/student.model');
+const { query } = require('../config/database');
 const { env } = require('../config');
 
 const SALT_ROUNDS = 12;
@@ -92,6 +93,39 @@ const AuthService = {
         email: student.email,
         status: student.status,
       },
+    };
+  },
+  /**
+   * Inicia sesión de un administrador.
+   * @param {string} email
+   * @param {string} password
+   * @returns {Promise<Object>} Token JWT y datos del admin.
+   */
+  async loginAdmin(email, password) {
+    const result = await query(
+      'SELECT * FROM admins WHERE email = $1',
+      [email]
+    );
+    const admin = result.rows[0];
+    if (!admin) {
+      const error = new Error('Credenciales inválidas.');
+      error.statusCode = 401;
+      throw error;
+    }
+
+    const isMatch = await bcrypt.compare(password, admin.password_hash);
+    if (!isMatch) {
+      const error = new Error('Credenciales inválidas.');
+      error.statusCode = 401;
+      throw error;
+    }
+
+    const payload = { id: admin.id, email: admin.email, role: 'admin' };
+    const token = jwt.sign(payload, env.jwt.secret, { expiresIn: env.jwt.expiresIn });
+
+    return {
+      token,
+      admin: { id: admin.id, name: admin.name, email: admin.email },
     };
   },
 };

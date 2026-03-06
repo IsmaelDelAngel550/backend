@@ -14,7 +14,10 @@ const router = Router();
 // ── Registration (delegated to feature module) ──────────────────────
 router.use('/', registrationRoutes);
 
-// ── Login ───────────────────────────────────────────────────────────
+// ── Login (estudiante) ──────────────────────────────────────────────
 router.post('/login', loginValidation, AuthController.login);
+
+// ── Login (administrador) ───────────────────────────────────────────
+router.post('/admin/login', loginValidation, AuthController.adminLogin);
 
 module.exports = router;
