@@ -69,13 +69,37 @@ const StudentModel = {
    * @returns {Promise<Object>}
    */
   async updateStatus(id, status) {
-    const sql = `
-      UPDATE students SET status = $1, updated_at = NOW()
-      WHERE id = $2
-      RETURNING id, first_name, last_name, email, status, updated_at;
-    `;
-    const result = await query(sql, [status, id]);
-    return result.rows[0];
+    const { getClient } = require('../shared/providers/database.provider');
+    const client = await getClient();
+    try {
+      await client.query('BEGIN');
+
+      // Update main student record
+      const studentResult = await client.query(
+        `UPDATE students
+         SET status = $1, updated_at = NOW()
+         WHERE id = $2
+         RETURNING id, first_name, last_name, email, status, updated_at;`,
+        [status, id]
+      );
+
+      // Sync pending_registrations review_status
+      await client.query(
+        `UPDATE pending_registrations
+         SET review_status = $1, reviewed_at = NOW()
+         WHERE student_id = $2
+           AND review_status = 'pending';`,
+        [status, id]
+      );
+
+      await client.query('COMMIT');
+      return studentResult.rows[0];
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      client.release();
+    }
   },
 };
 
