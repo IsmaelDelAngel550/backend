@@ -11,7 +11,13 @@ const path = require('path');
 const fs = require('fs');
 
 // ─── Upload directory ────────────────────────────────────────────────
-const VOUCHER_DIR = path.join(__dirname, '..', '..', '..', 'uploads', 'vouchers');
+// UPLOAD_DIR env var allows Dokploy to bind-mount a persistent volume.
+// Default: backend/uploads  (works locally and when volume is at /app/uploads)
+const BASE_UPLOAD_DIR = process.env.UPLOAD_DIR
+  ? path.resolve(process.env.UPLOAD_DIR)
+  : path.join(__dirname, '..', '..', '..', 'uploads');
+
+const VOUCHER_DIR = path.join(BASE_UPLOAD_DIR, 'vouchers');
 
 if (!fs.existsSync(VOUCHER_DIR)) {
   fs.mkdirSync(VOUCHER_DIR, { recursive: true });
@@ -57,9 +63,10 @@ const uploadVoucher = voucherUpload.single('voucher');
 /**
  * Build a public URL path for a saved voucher file.
  * @param {string} filename – file name on disk (e.g. 1712345678-voucher.pdf)
- * @returns {string} relative URL like /uploads/vouchers/1712345678-voucher.pdf
+ * @returns {string} absolute public URL like https://backend.124559.xyz/uploads/vouchers/...
  */
-const getVoucherUrl = (filename) => `/uploads/vouchers/${filename}`;
+const BASE_URL = process.env.BASE_URL || 'https://backend.124559.xyz';
+const getVoucherUrl = (filename) => `${BASE_URL}/uploads/vouchers/${filename}`;
 
 /**
  * Delete a voucher file from disk (used on rollback).
@@ -71,4 +78,4 @@ const deleteFile = (filePath) => {
   }
 };
 
-module.exports = { uploadVoucher, getVoucherUrl, deleteFile, VOUCHER_DIR };
+module.exports = { uploadVoucher, getVoucherUrl, deleteFile, VOUCHER_DIR, BASE_UPLOAD_DIR };

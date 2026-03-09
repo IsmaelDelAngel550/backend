@@ -38,7 +38,9 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Servir archivos estáticos (vouchers subidos)
-app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
+// Usa el mismo directorio base que storage.provider para garantizar consistencia.
+const { BASE_UPLOAD_DIR } = require('./shared/providers/storage.provider');
+app.use('/uploads', express.static(BASE_UPLOAD_DIR));
 
 // ─── Rutas ─────────────────────────────────────────────────────────
 app.get('/api/health', (_req, res) => {
