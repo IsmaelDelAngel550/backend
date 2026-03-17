@@ -38,7 +38,8 @@ const PostModel = {
         p.updated_at,
         s.first_name,
         s.last_name,
-        s.profile_photo_path
+        s.profile_photo_path,
+        (SELECT COUNT(*)::int FROM replies r WHERE r.post_id = p.id) AS reply_count
       FROM posts p
       JOIN students s ON s.id = p.student_id
       ORDER BY p.created_at DESC
@@ -59,7 +60,8 @@ const PostModel = {
         p.*,
         s.first_name,
         s.last_name,
-        s.profile_photo_path
+        s.profile_photo_path,
+        (SELECT COUNT(*)::int FROM replies r WHERE r.post_id = p.id) AS reply_count
       FROM posts p
       JOIN students s ON s.id = p.student_id
       WHERE p.id = $1;
