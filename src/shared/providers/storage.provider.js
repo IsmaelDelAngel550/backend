@@ -19,12 +19,16 @@ const BASE_UPLOAD_DIR = process.env.UPLOAD_DIR
 
 const VOUCHER_DIR = path.join(BASE_UPLOAD_DIR, 'vouchers');
 const PROFILE_PHOTO_DIR = path.join(BASE_UPLOAD_DIR, 'profile_photos');
+const POST_IMAGE_DIR = path.join(BASE_UPLOAD_DIR, 'post_images');
 
 if (!fs.existsSync(VOUCHER_DIR)) {
   fs.mkdirSync(VOUCHER_DIR, { recursive: true });
 }
 if (!fs.existsSync(PROFILE_PHOTO_DIR)) {
   fs.mkdirSync(PROFILE_PHOTO_DIR, { recursive: true });
+}
+if (!fs.existsSync(POST_IMAGE_DIR)) {
+  fs.mkdirSync(POST_IMAGE_DIR, { recursive: true });
 }
 
 // ─── Disk storage strategy ──────────────────────────────────────────
@@ -33,12 +37,17 @@ const storage = multer.diskStorage({
     if (file.fieldname === 'profilePhoto') {
       return cb(null, PROFILE_PHOTO_DIR);
     }
+    if (file.fieldname === 'postImage') {
+      return cb(null, POST_IMAGE_DIR);
+    }
     return cb(null, VOUCHER_DIR);
   },
   filename: (_req, file, cb) => {
     const timestamp = Date.now();
     const ext = path.extname(file.originalname);
-    const suffix = file.fieldname === 'profilePhoto' ? 'profile' : 'voucher';
+    let suffix = 'voucher';
+    if (file.fieldname === 'profilePhoto') suffix = 'profile';
+    if (file.fieldname === 'postImage') suffix = 'post';
     cb(null, `${timestamp}-${suffix}${ext}`);
   },
 });
@@ -52,15 +61,22 @@ const fileFilter = (_req, file, cb) => {
   const { fieldname, mimetype } = file;
   const isProfilePhoto = fieldname === 'profilePhoto';
   const isVoucher = fieldname === 'voucher';
+  const isPostImage = fieldname === 'postImage';
 
-  if (!isProfilePhoto && !isVoucher) {
-    const err = new Error('Campo de archivo inválido. Usa "profilePhoto" o "voucher".');
+  if (!isProfilePhoto && !isVoucher && !isPostImage) {
+    const err = new Error('Campo de archivo inválido. Usa "profilePhoto", "voucher" o "postImage".');
     err.statusCode = 400;
     return cb(err, false);
   }
 
   if (isProfilePhoto && !ALLOWED_PROFILE_MIME.has(mimetype)) {
     const err = new Error('La foto de perfil debe ser JPG, PNG o WEBP.');
+    err.statusCode = 400;
+    return cb(err, false);
+  }
+
+  if (isPostImage && !ALLOWED_PROFILE_MIME.has(mimetype)) {
+    const err = new Error('La imagen del post debe ser JPG, PNG o WEBP.');
     err.statusCode = 400;
     return cb(err, false);
   }
@@ -97,6 +113,12 @@ const uploadRegistrationFiles = registrationUpload.fields([
 const uploadVoucher = registrationUpload.single('voucher');
 
 /**
+ * Express middleware for post image upload.
+ * Accepts optional field: postImage (1).
+ */
+const uploadPostImage = registrationUpload.single('postImage');
+
+/**
  * Build a public URL path for a saved voucher file.
  * @param {string} filename – file name on disk (e.g. 1712345678-voucher.pdf)
  * @returns {string} absolute public URL like https://backend.124559.xyz/uploads/vouchers/...
@@ -104,6 +126,7 @@ const uploadVoucher = registrationUpload.single('voucher');
 const BASE_URL = process.env.BASE_URL || 'https://backend.124559.xyz';
 const getVoucherUrl = (filename) => `${BASE_URL}/uploads/vouchers/${filename}`;
 const getProfilePhotoUrl = (filename) => `${BASE_URL}/uploads/profile_photos/${filename}`;
+const getPostImageUrl = (filename) => `${BASE_URL}/uploads/post_images/${filename}`;
 
 /**
  * Delete a voucher file from disk (used on rollback).
@@ -118,10 +141,13 @@ const deleteFile = (filePath) => {
 module.exports = {
   uploadRegistrationFiles,
   uploadVoucher,
+  uploadPostImage,
   getVoucherUrl,
   getProfilePhotoUrl,
+  getPostImageUrl,
   deleteFile,
   VOUCHER_DIR,
   PROFILE_PHOTO_DIR,
+  POST_IMAGE_DIR,
   BASE_UPLOAD_DIR,
 };
