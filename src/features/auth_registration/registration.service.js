@@ -29,25 +29,35 @@ const createRegistrationService = (
    * @param {string} params.lastName
    * @param {string} params.email
    * @param {string} params.password    – plain-text, will be hashed
-   * @param {object|null} params.file   – multer file object (req.file)
+  * @param {object|null} params.voucherFile      – multer file object for voucher
+  * @param {object|null} params.profilePhotoFile – multer file object for profile photo
    * @returns {Promise<object>} created student row
    */
-  async execute({ firstName, lastName, email, password, file }) {
-    // 1. Check duplicate email
+  async execute({ firstName, lastName, email, password, voucherFile, profilePhotoFile }) {
+    // 1. Check duplicate email – allow re-registration if previously rejected
     const existing = await repository.findByEmail(email);
     if (existing) {
-      const err = new Error('El correo electrónico ya está registrado.');
-      err.statusCode = 409;
-      throw err;
+      if (existing.status === 'rejected') {
+        // Delete the rejected record to allow re-registration
+        await repository.deleteByEmail(email);
+      } else {
+        const err = new Error('El correo electrónico ya está registrado.');
+        err.statusCode = 409;
+        throw err;
+      }
     }
 
     // 2. Hash password
     const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
 
-    // 3. Resolve file URL (if a voucher was uploaded)
-    let fileUrl = null;
-    if (file) {
-      fileUrl = storageProvider.getVoucherUrl(path.basename(file.path));
+    // 3. Resolve file URLs
+    let voucherUrl = null;
+    let profilePhotoUrl = null;
+    if (voucherFile) {
+      voucherUrl = storageProvider.getVoucherUrl(path.basename(voucherFile.path));
+    }
+    if (profilePhotoFile) {
+      profilePhotoUrl = storageProvider.getProfilePhotoUrl(path.basename(profilePhotoFile.path));
     }
 
     // 4. Persist in DB – if this fails, clean up the uploaded file
@@ -57,13 +67,17 @@ const createRegistrationService = (
         lastName,
         email,
         passwordHash,
-        filePath: fileUrl,
+        voucherPath: voucherUrl,
+        profilePhotoPath: profilePhotoUrl,
       });
       return student;
     } catch (dbError) {
-      // Rollback: remove uploaded file so we don't leave orphans
-      if (file) {
-        storageProvider.deleteFile(file.path);
+      // Rollback: remove uploaded files so we don't leave orphans
+      if (voucherFile) {
+        storageProvider.deleteFile(voucherFile.path);
+      }
+      if (profilePhotoFile) {
+        storageProvider.deleteFile(profilePhotoFile.path);
       }
       throw dbError;
     }

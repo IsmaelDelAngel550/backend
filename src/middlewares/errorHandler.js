@@ -12,7 +12,7 @@ const errorHandler = (err, req, res, _next) => {
   if (err instanceof multer.MulterError) {
     const multerMessages = {
       LIMIT_FILE_SIZE: 'El archivo excede el tamaño máximo permitido (5 MB).',
-      LIMIT_UNEXPECTED_FILE: 'Campo de archivo inesperado. Usa el campo "voucher".',
+      LIMIT_UNEXPECTED_FILE: 'Campo de archivo inesperado. Usa "profilePhoto" o "voucher".',
       LIMIT_FILE_COUNT: 'Solo se permite subir un archivo a la vez.',
       LIMIT_PART_COUNT: 'Demasiadas partes en la solicitud.',
       LIMIT_FIELD_KEY: 'Nombre del campo demasiado largo.',

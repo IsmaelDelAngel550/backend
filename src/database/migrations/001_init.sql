@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS students (
     last_name       VARCHAR(100)    NOT NULL,
     email           VARCHAR(255)    UNIQUE NOT NULL,
     password_hash   VARCHAR(255)    NOT NULL,
+    profile_photo_path VARCHAR(500),                -- URL pública de la imagen en /uploads/profile_photos/
     voucher_path    VARCHAR(500),                   -- URL pública al PDF en /uploads/vouchers/
     status          VARCHAR(20)     NOT NULL DEFAULT 'pending'
                     CHECK (status IN ('pending', 'approved', 'rejected')),

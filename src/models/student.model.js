@@ -11,13 +11,20 @@ const StudentModel = {
    * @param {Object} data - Datos del estudiante.
    * @returns {Promise<Object>} Estudiante creado.
    */
-  async create({ firstName, lastName, email, passwordHash, voucherPath }) {
+  async create({ firstName, lastName, email, passwordHash, profilePhotoPath, voucherPath }) {
     const sql = `
-      INSERT INTO students (first_name, last_name, email, password_hash, voucher_path)
-      VALUES ($1, $2, $3, $4, $5)
+      INSERT INTO students (first_name, last_name, email, password_hash, profile_photo_path, voucher_path)
+      VALUES ($1, $2, $3, $4, $5, $6)
       RETURNING id, first_name, last_name, email, status, created_at;
     `;
-    const result = await query(sql, [firstName, lastName, email, passwordHash, voucherPath]);
+    const result = await query(sql, [
+      firstName,
+      lastName,
+      email,
+      passwordHash,
+      profilePhotoPath,
+      voucherPath,
+    ]);
     return result.rows[0];
   },
 
@@ -38,7 +45,7 @@ const StudentModel = {
    * @returns {Promise<Object|null>}
    */
   async findById(id) {
-    const sql = `SELECT id, first_name, last_name, email, status, created_at, updated_at FROM students WHERE id = $1;`;
+    const sql = `SELECT id, first_name, last_name, email, profile_photo_path, voucher_path, status, created_at, updated_at FROM students WHERE id = $1;`;
     const result = await query(sql, [id]);
     return result.rows[0] || null;
   },
@@ -49,7 +56,7 @@ const StudentModel = {
    * @returns {Promise<Array>}
    */
   async findAll(status = null) {
-    let sql = `SELECT id, first_name, last_name, email, voucher_path, status, created_at FROM students`;
+    let sql = `SELECT id, first_name, last_name, email, profile_photo_path, voucher_path, status, created_at FROM students`;
     const params = [];
 
     if (status) {
@@ -68,28 +75,29 @@ const StudentModel = {
    * @param {string} status - Nuevo estado ('approved' | 'rejected').
    * @returns {Promise<Object>}
    */
-  async updateStatus(id, status) {
+  async updateStatus(id, status, rejectionReason = null) {
     const { getClient } = require('../shared/providers/database.provider');
     const client = await getClient();
     try {
       await client.query('BEGIN');
 
-      // Update main student record
+      // Update main student record (store rejection_reason when rejecting, clear when approving)
+      const reason = status === 'rejected' ? rejectionReason : null;
       const studentResult = await client.query(
         `UPDATE students
-         SET status = $1, updated_at = NOW()
+         SET status = $1, rejection_reason = $3, updated_at = NOW()
          WHERE id = $2
-         RETURNING id, first_name, last_name, email, status, updated_at;`,
-        [status, id]
+         RETURNING id, first_name, last_name, email, status, rejection_reason, updated_at;`,
+        [status, id, reason]
       );
 
-      // Sync pending_registrations review_status
+      // Sync pending_registrations review_status + rejection_reason
       await client.query(
         `UPDATE pending_registrations
-         SET review_status = $1, reviewed_at = NOW()
+         SET review_status = $1, rejection_reason = $3, reviewed_at = NOW()
          WHERE student_id = $2
            AND review_status = 'pending';`,
-        [status, id]
+        [status, id, reason]
       );
 
       await client.query('COMMIT');

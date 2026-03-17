@@ -16,26 +16,28 @@ const RegistrationRepository = {
    * @param {string} data.lastName
    * @param {string} data.email
    * @param {string} data.passwordHash
-   * @param {string|null} data.filePath – relative URL to the voucher PDF
+  * @param {string|null} data.voucherPath      – URL to the voucher PDF
+  * @param {string|null} data.profilePhotoPath – URL to the profile photo
    * @returns {Promise<object>} the inserted row
    */
-  async create({ firstName, lastName, email, passwordHash, filePath }) {
+  async create({ firstName, lastName, email, passwordHash, voucherPath, profilePhotoPath }) {
     const client = await getClient();
     try {
       await client.query('BEGIN');
 
       // 1. Insert into students
       const studentSql = `
-        INSERT INTO students (first_name, last_name, email, password_hash, voucher_path, status)
-        VALUES ($1, $2, $3, $4, $5, 'pending')
-        RETURNING id, first_name, last_name, email, voucher_path, status, created_at;
+        INSERT INTO students (first_name, last_name, email, password_hash, profile_photo_path, voucher_path, status)
+        VALUES ($1, $2, $3, $4, $5, $6, 'pending')
+        RETURNING id, first_name, last_name, email, profile_photo_path, voucher_path, status, created_at;
       `;
       const studentResult = await client.query(studentSql, [
         firstName,
         lastName,
         email,
         passwordHash,
-        filePath,
+        profilePhotoPath,
+        voucherPath,
       ]);
       const student = studentResult.rows[0];
 
@@ -46,8 +48,8 @@ const RegistrationRepository = {
       `;
       await client.query(pendingSql, [
         student.id,
-        filePath,   // file_path: same value (absolute URL or relative path)
-        filePath,   // file_url: same value — both columns kept for schema compatibility
+        voucherPath,   // file_path: voucher URL/path
+        voucherPath,   // file_url: voucher URL/path
       ]);
 
       await client.query('COMMIT');
@@ -66,9 +68,47 @@ const RegistrationRepository = {
    * @returns {Promise<object|null>}
    */
   async findByEmail(email) {
-    const sql = `SELECT id, email, status FROM students WHERE email = $1;`;
+    const sql = `SELECT id, email, status, rejection_reason FROM students WHERE email = $1;`;
     const result = await query(sql, [email]);
     return result.rows[0] || null;
+  },
+
+  /**
+   * Delete a student and associated pending_registrations by email.
+   * Used to allow re-registration after rejection.
+   * @param {string} email
+   */
+  async deleteByEmail(email) {
+    const client = await getClient();
+    try {
+      await client.query('BEGIN');
+
+      // Get student id first
+      const studentResult = await client.query(
+        `SELECT id FROM students WHERE email = $1;`,
+        [email]
+      );
+      if (studentResult.rows[0]) {
+        const studentId = studentResult.rows[0].id;
+        // Delete pending_registrations first (FK reference)
+        await client.query(
+          `DELETE FROM pending_registrations WHERE student_id = $1;`,
+          [studentId]
+        );
+      }
+      // Delete student record
+      await client.query(
+        `DELETE FROM students WHERE email = $1;`,
+        [email]
+      );
+
+      await client.query('COMMIT');
+    } catch (err) {
+      await client.query('ROLLBACK');
+      throw err;
+    } finally {
+      client.release();
+    }
   },
 };
 

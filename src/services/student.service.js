@@ -50,8 +50,8 @@ const StudentService = {
    * @param {number} id
    * @returns {Promise<Object>}
    */
-  async reject(id) {
-    const student = await StudentModel.updateStatus(id, 'rejected');
+  async reject(id, rejectionReason = null) {
+    const student = await StudentModel.updateStatus(id, 'rejected', rejectionReason);
     if (!student) {
       const error = new Error('Estudiante no encontrado.');
       error.statusCode = 404;

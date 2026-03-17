@@ -4,7 +4,7 @@
  */
 
 const { Router } = require('express');
-const { uploadVoucher } = require('../../shared/providers/storage.provider');
+const { uploadRegistrationFiles } = require('../../shared/providers/storage.provider');
 const { registerValidation } = require('../../middlewares/validators');
 const RegistrationController = require('./registration.controller');
 
@@ -12,9 +12,12 @@ const router = Router();
 
 router.post(
   '/register',
-  uploadVoucher,            // 1. multer parses the file
+  uploadRegistrationFiles,  // 1. multer parses files
   registerValidation,       // 2. validate text fields
   RegistrationController.register, // 3. handle business logic
 );
+
+// Check registration status by email (public, no auth required)
+router.get('/status', RegistrationController.checkStatus);
 
 module.exports = router;

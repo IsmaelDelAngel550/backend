@@ -56,7 +56,11 @@ const StudentController = {
    */
   async reject(req, res, next) {
     try {
-      const student = await StudentService.reject(parseInt(req.params.id, 10));
+      const { rejectionReason } = req.body || {};
+      const student = await StudentService.reject(
+        parseInt(req.params.id, 10),
+        rejectionReason || null,
+      );
       return res.status(200).json({
         success: true,
         message: 'Estudiante rechazado.',
