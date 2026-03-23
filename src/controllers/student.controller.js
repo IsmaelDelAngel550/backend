@@ -4,7 +4,8 @@
  */
  
 const StudentService = require('../services/student.service');
-const { getProfilePhotoUrl } = require('../shared/providers/storage.provider');
+const { getProfilePhotoUrl, deleteFile, PROFILE_PHOTO_DIR } = require('../shared/providers/storage.provider');
+const path = require('path');
 
 const StudentController = {
   /**
@@ -91,14 +92,26 @@ const StudentController = {
    */
   async updateProfilePhoto(req, res, next) {
     try {
-      if (!req.file) {
+      const file = req.files?.profilePhoto?.[0];
+      if (!file) {
         return res.status(400).json({
           success: false,
           message: 'Debes adjuntar una imagen (profilePhoto).',
         });
       }
 
-      const photoUrl = getProfilePhotoUrl(req.file.filename);
+      // Obtener la información actual para borrar la foto previa si existe en el volumen
+      const currentStudent = await StudentService.getById(req.user.id);
+      if (currentStudent && currentStudent.profile_photo_path) {
+        const oldUrl = currentStudent.profile_photo_path;
+        const oldFilename = oldUrl.substring(oldUrl.lastIndexOf('/') + 1);
+        if (oldFilename) {
+          const oldFilePath = path.join(PROFILE_PHOTO_DIR, oldFilename);
+          deleteFile(oldFilePath);
+        }
+      }
+
+      const photoUrl = getProfilePhotoUrl(file.filename);
       const student = await StudentService.updateProfilePhoto(req.user.id, photoUrl);
 
       return res.status(200).json({
