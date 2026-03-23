@@ -59,6 +59,22 @@ const StudentService = {
     }
     return student;
   },
+
+  /**
+   * Actualiza la foto de perfil de un estudiante.
+   * @param {number} id
+   * @param {string} profilePhotoPath
+   * @returns {Promise<Object>}
+   */
+  async updateProfilePhoto(id, profilePhotoPath) {
+    const student = await StudentModel.updateProfilePhoto(id, profilePhotoPath);
+    if (!student) {
+      const error = new Error('Estudiante no encontrado.');
+      error.statusCode = 404;
+      throw error;
+    }
+    return student;
+  },
 };
 
 module.exports = StudentService;

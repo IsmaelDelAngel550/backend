@@ -20,6 +20,7 @@ const BASE_UPLOAD_DIR = process.env.UPLOAD_DIR
 const VOUCHER_DIR = path.join(BASE_UPLOAD_DIR, 'vouchers');
 const PROFILE_PHOTO_DIR = path.join(BASE_UPLOAD_DIR, 'profile_photos');
 const POST_IMAGE_DIR = path.join(BASE_UPLOAD_DIR, 'post_images');
+const MARKET_IMAGE_DIR = path.join(BASE_UPLOAD_DIR, 'market_images');
 
 if (!fs.existsSync(VOUCHER_DIR)) {
   fs.mkdirSync(VOUCHER_DIR, { recursive: true });
@@ -29,6 +30,9 @@ if (!fs.existsSync(PROFILE_PHOTO_DIR)) {
 }
 if (!fs.existsSync(POST_IMAGE_DIR)) {
   fs.mkdirSync(POST_IMAGE_DIR, { recursive: true });
+}
+if (!fs.existsSync(MARKET_IMAGE_DIR)) {
+  fs.mkdirSync(MARKET_IMAGE_DIR, { recursive: true });
 }
 
 // ─── Disk storage strategy ──────────────────────────────────────────
@@ -40,6 +44,9 @@ const storage = multer.diskStorage({
     if (file.fieldname === 'postImage') {
       return cb(null, POST_IMAGE_DIR);
     }
+    if (file.fieldname === 'marketImage') {
+      return cb(null, MARKET_IMAGE_DIR);
+    }
     return cb(null, VOUCHER_DIR);
   },
   filename: (_req, file, cb) => {
@@ -48,6 +55,7 @@ const storage = multer.diskStorage({
     let suffix = 'voucher';
     if (file.fieldname === 'profilePhoto') suffix = 'profile';
     if (file.fieldname === 'postImage') suffix = 'post';
+    if (file.fieldname === 'marketImage') suffix = 'market';
     cb(null, `${timestamp}-${suffix}${ext}`);
   },
 });
@@ -62,9 +70,10 @@ const fileFilter = (_req, file, cb) => {
   const isProfilePhoto = fieldname === 'profilePhoto';
   const isVoucher = fieldname === 'voucher';
   const isPostImage = fieldname === 'postImage';
+  const isMarketImage = fieldname === 'marketImage';
 
-  if (!isProfilePhoto && !isVoucher && !isPostImage) {
-    const err = new Error('Campo de archivo inválido. Usa "profilePhoto", "voucher" o "postImage".');
+  if (!isProfilePhoto && !isVoucher && !isPostImage && !isMarketImage) {
+    const err = new Error('Campo de archivo inválido. Usa "profilePhoto", "voucher", "postImage" o "marketImage".');
     err.statusCode = 400;
     return cb(err, false);
   }
@@ -77,6 +86,12 @@ const fileFilter = (_req, file, cb) => {
 
   if (isPostImage && !ALLOWED_PROFILE_MIME.has(mimetype)) {
     const err = new Error('La imagen del post debe ser JPG, PNG o WEBP.');
+    err.statusCode = 400;
+    return cb(err, false);
+  }
+
+  if (isMarketImage && !ALLOWED_PROFILE_MIME.has(mimetype)) {
+    const err = new Error('La imagen del producto debe ser JPG, PNG o WEBP.');
     err.statusCode = 400;
     return cb(err, false);
   }
@@ -119,6 +134,12 @@ const uploadVoucher = registrationUpload.single('voucher');
 const uploadPostImage = registrationUpload.single('postImage');
 
 /**
+ * Express middleware for market product image upload.
+ * Accepts optional field: marketImage (1).
+ */
+const uploadMarketImage = registrationUpload.single('marketImage');
+
+/**
  * Build a public URL path for a saved voucher file.
  * @param {string} filename – file name on disk (e.g. 1712345678-voucher.pdf)
  * @returns {string} absolute public URL like https://backend.124559.xyz/uploads/vouchers/...
@@ -127,6 +148,7 @@ const BASE_URL = process.env.BASE_URL || 'https://backend.124559.xyz';
 const getVoucherUrl = (filename) => `${BASE_URL}/uploads/vouchers/${filename}`;
 const getProfilePhotoUrl = (filename) => `${BASE_URL}/uploads/profile_photos/${filename}`;
 const getPostImageUrl = (filename) => `${BASE_URL}/uploads/post_images/${filename}`;
+const getMarketImageUrl = (filename) => `${BASE_URL}/uploads/market_images/${filename}`;
 
 /**
  * Delete a voucher file from disk (used on rollback).
@@ -142,12 +164,15 @@ module.exports = {
   uploadRegistrationFiles,
   uploadVoucher,
   uploadPostImage,
+  uploadMarketImage,
   getVoucherUrl,
   getProfilePhotoUrl,
   getPostImageUrl,
+  getMarketImageUrl,
   deleteFile,
   VOUCHER_DIR,
   PROFILE_PHOTO_DIR,
   POST_IMAGE_DIR,
+  MARKET_IMAGE_DIR,
   BASE_UPLOAD_DIR,
 };

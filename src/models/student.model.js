@@ -109,6 +109,23 @@ const StudentModel = {
       client.release();
     }
   },
+
+  /**
+   * Actualiza la foto de perfil de un estudiante.
+   * @param {number} id - ID del estudiante.
+   * @param {string} profilePhotoPath - Nueva URL de la foto.
+   * @returns {Promise<Object>}
+   */
+  async updateProfilePhoto(id, profilePhotoPath) {
+    const sql = `
+      UPDATE students
+      SET profile_photo_path = $2, updated_at = NOW()
+      WHERE id = $1
+      RETURNING id, first_name, last_name, email, profile_photo_path, status, updated_at;
+    `;
+    const result = await query(sql, [id, profilePhotoPath]);
+    return result.rows[0] || null;
+  },
 };
 
 module.exports = StudentModel;

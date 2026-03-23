@@ -91,6 +91,7 @@ const AuthService = {
         firstName: student.first_name,
         lastName: student.last_name,
         email: student.email,
+        profilePhotoPath: student.profile_photo_path || null,
         status: student.status,
       },
     };
