@@ -21,19 +21,11 @@ const VOUCHER_DIR = path.join(BASE_UPLOAD_DIR, 'vouchers');
 const PROFILE_PHOTO_DIR = path.join(BASE_UPLOAD_DIR, 'profile_photos');
 const POST_IMAGE_DIR = path.join(BASE_UPLOAD_DIR, 'post_images');
 const MARKET_IMAGE_DIR = path.join(BASE_UPLOAD_DIR, 'market_images');
+const COMMUNITY_IMAGE_DIR = path.join(BASE_UPLOAD_DIR, 'community_images');
 
-if (!fs.existsSync(VOUCHER_DIR)) {
-  fs.mkdirSync(VOUCHER_DIR, { recursive: true });
-}
-if (!fs.existsSync(PROFILE_PHOTO_DIR)) {
-  fs.mkdirSync(PROFILE_PHOTO_DIR, { recursive: true });
-}
-if (!fs.existsSync(POST_IMAGE_DIR)) {
-  fs.mkdirSync(POST_IMAGE_DIR, { recursive: true });
-}
-if (!fs.existsSync(MARKET_IMAGE_DIR)) {
-  fs.mkdirSync(MARKET_IMAGE_DIR, { recursive: true });
-}
+[VOUCHER_DIR, PROFILE_PHOTO_DIR, POST_IMAGE_DIR, MARKET_IMAGE_DIR, COMMUNITY_IMAGE_DIR].forEach((dir) => {
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+});
 
 // ─── Disk storage strategy ──────────────────────────────────────────
 const storage = multer.diskStorage({
@@ -47,6 +39,9 @@ const storage = multer.diskStorage({
     if (file.fieldname === 'marketImage') {
       return cb(null, MARKET_IMAGE_DIR);
     }
+    if (file.fieldname === 'communityImage') {
+      return cb(null, COMMUNITY_IMAGE_DIR);
+    }
     return cb(null, VOUCHER_DIR);
   },
   filename: (_req, file, cb) => {
@@ -56,6 +51,7 @@ const storage = multer.diskStorage({
     if (file.fieldname === 'profilePhoto') suffix = 'profile';
     if (file.fieldname === 'postImage') suffix = 'post';
     if (file.fieldname === 'marketImage') suffix = 'market';
+    if (file.fieldname === 'communityImage') suffix = 'community';
     cb(null, `${timestamp}-${suffix}${ext}`);
   },
 });
@@ -71,8 +67,9 @@ const fileFilter = (_req, file, cb) => {
   const isVoucher = fieldname === 'voucher';
   const isPostImage = fieldname === 'postImage';
   const isMarketImage = fieldname === 'marketImage';
+  const isCommunityImage = fieldname === 'communityImage';
 
-  if (!isProfilePhoto && !isVoucher && !isPostImage && !isMarketImage) {
+  if (!isProfilePhoto && !isVoucher && !isPostImage && !isMarketImage && !isCommunityImage) {
     const err = new Error('Campo de archivo inválido. Usa "profilePhoto", "voucher", "postImage" o "marketImage".');
     err.statusCode = 400;
     return cb(err, false);
@@ -92,6 +89,12 @@ const fileFilter = (_req, file, cb) => {
 
   if (isMarketImage && !ALLOWED_PROFILE_MIME.has(mimetype)) {
     const err = new Error('La imagen del producto debe ser JPG, PNG o WEBP.');
+    err.statusCode = 400;
+    return cb(err, false);
+  }
+
+  if (isCommunityImage && !ALLOWED_PROFILE_MIME.has(mimetype)) {
+    const err = new Error('La imagen de la comunidad debe ser JPG, PNG o WEBP.');
     err.statusCode = 400;
     return cb(err, false);
   }
@@ -140,6 +143,11 @@ const uploadPostImage = registrationUpload.single('postImage');
 const uploadMarketImage = registrationUpload.single('marketImage');
 
 /**
+ * Express middleware for community image upload.
+ */
+const uploadCommunityImage = registrationUpload.single('communityImage');
+
+/**
  * Build a public URL path for a saved voucher file.
  * @param {string} filename – file name on disk (e.g. 1712345678-voucher.pdf)
  * @returns {string} absolute public URL like https://backend.124559.xyz/uploads/vouchers/...
@@ -149,6 +157,7 @@ const getVoucherUrl = (filename) => `${BASE_URL}/uploads/vouchers/${filename}`;
 const getProfilePhotoUrl = (filename) => `${BASE_URL}/uploads/profile_photos/${filename}`;
 const getPostImageUrl = (filename) => `${BASE_URL}/uploads/post_images/${filename}`;
 const getMarketImageUrl = (filename) => `${BASE_URL}/uploads/market_images/${filename}`;
+const getCommunityImageUrl = (filename) => `${BASE_URL}/uploads/community_images/${filename}`;
 
 /**
  * Delete a voucher file from disk (used on rollback).
@@ -165,14 +174,17 @@ module.exports = {
   uploadVoucher,
   uploadPostImage,
   uploadMarketImage,
+  uploadCommunityImage,
   getVoucherUrl,
   getProfilePhotoUrl,
   getPostImageUrl,
   getMarketImageUrl,
+  getCommunityImageUrl,
   deleteFile,
   VOUCHER_DIR,
   PROFILE_PHOTO_DIR,
   POST_IMAGE_DIR,
   MARKET_IMAGE_DIR,
+  COMMUNITY_IMAGE_DIR,
   BASE_UPLOAD_DIR,
 };

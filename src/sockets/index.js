@@ -1,24 +1,45 @@
 /**
- * Configuración base de Socket.io.
- * Prepara la infraestructura para comunicación en tiempo real.
+ * Configuración de Socket.io.
+ * Incluye sala de chat para mensajería en tiempo real.
  */
 
 const initializeSockets = (io) => {
   io.on('connection', (socket) => {
     console.log(`[Socket] Cliente conectado: ${socket.id}`);
 
-    // Evento de ejemplo: unirse a una sala
-    socket.on('join_room', (room) => {
+    // ─── Chat: unirse a una sala de chat ─────────────────────────
+    socket.on('join_chat', (roomId) => {
+      const room = `chat_${roomId}`;
       socket.join(room);
-      console.log(`[Socket] ${socket.id} se unió a la sala: ${room}`);
+      console.log(`[Socket] ${socket.id} se unió al chat: ${room}`);
     });
 
-    // Evento de ejemplo: notificación
-    socket.on('notification', (data) => {
-      io.to(data.room).emit('new_notification', data.message);
+    // ─── Chat: enviar mensaje ────────────────────────────────────
+    socket.on('send_message', (data) => {
+      const { roomId, message } = data;
+      const room = `chat_${roomId}`;
+      // Emitir a todos los demás en la sala
+      socket.to(room).emit('new_message', message);
     });
 
-    // Desconexión
+    // ─── Chat: dejar sala ────────────────────────────────────────
+    socket.on('leave_chat', (roomId) => {
+      const room = `chat_${roomId}`;
+      socket.leave(room);
+      console.log(`[Socket] ${socket.id} dejó el chat: ${room}`);
+    });
+
+    // ─── Bus: sala de ubicaciones de bus ──────────────────────────
+    socket.on('join_bus', () => {
+      socket.join('bus_locations');
+      console.log(`[Socket] ${socket.id} escuchando bus_locations`);
+    });
+
+    socket.on('bus_update', (data) => {
+      io.to('bus_locations').emit('bus_location_changed', data);
+    });
+
+    // ─── Desconexión ─────────────────────────────────────────────
     socket.on('disconnect', () => {
       console.log(`[Socket] Cliente desconectado: ${socket.id}`);
     });

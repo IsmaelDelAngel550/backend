@@ -1,0 +1,164 @@
+/**
+ * Controlador de Comunidades.
+ */
+
+const CommunityService = require('../services/community.service');
+
+const CommunityController = {
+  /** GET /api/communities */
+  async getAll(req, res, next) {
+    try {
+      const { category } = req.query;
+      const limit = parseInt(req.query.limit, 10) || 50;
+      const offset = parseInt(req.query.offset, 10) || 0;
+
+      const communities = await CommunityService.getAll(category || null, limit, offset);
+
+      return res.status(200).json({
+        success: true,
+        message: 'Comunidades obtenidas.',
+        data: communities,
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  /** POST /api/communities */
+  async create(req, res, next) {
+    try {
+      const creatorId = req.user.id;
+      const { name, category, description } = req.body;
+
+      let coverImage = null;
+      if (req.file) {
+        const { getCommunityImageUrl } = require('../shared/providers/storage.provider');
+        coverImage = getCommunityImageUrl(req.file.filename);
+      }
+
+      const community = await CommunityService.create(creatorId, {
+        name,
+        category,
+        description,
+        coverImage,
+      });
+
+      return res.status(201).json({
+        success: true,
+        message: 'Comunidad creada exitosamente.',
+        data: community,
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  /** GET /api/communities/:id */
+  async getById(req, res, next) {
+    try {
+      const id = parseInt(req.params.id, 10);
+      const community = await CommunityService.getById(id);
+
+      // Check membership for current user
+      const isMember = await CommunityService.isMember(id, req.user.id);
+
+      return res.status(200).json({
+        success: true,
+        data: { ...community, is_member: isMember },
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  /** POST /api/communities/:id/join */
+  async join(req, res, next) {
+    try {
+      const communityId = parseInt(req.params.id, 10);
+      await CommunityService.join(communityId, req.user.id);
+
+      return res.status(200).json({
+        success: true,
+        message: 'Te has unido a la comunidad.',
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  /** DELETE /api/communities/:id/leave */
+  async leave(req, res, next) {
+    try {
+      const communityId = parseInt(req.params.id, 10);
+      await CommunityService.leave(communityId, req.user.id);
+
+      return res.status(200).json({
+        success: true,
+        message: 'Has abandonado la comunidad.',
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  /** DELETE /api/communities/:id */
+  async delete(req, res, next) {
+    try {
+      const communityId = parseInt(req.params.id, 10);
+      await CommunityService.deleteCommunity(communityId, req.user.id);
+
+      return res.status(200).json({
+        success: true,
+        message: 'Comunidad eliminada.',
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  /** GET /api/communities/:id/posts */
+  async getPosts(req, res, next) {
+    try {
+      const communityId = parseInt(req.params.id, 10);
+      const limit = parseInt(req.query.limit, 10) || 50;
+      const offset = parseInt(req.query.offset, 10) || 0;
+
+      const posts = await CommunityService.getPosts(communityId, limit, offset);
+
+      return res.status(200).json({
+        success: true,
+        message: 'Posts obtenidos.',
+        data: posts,
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
+  /** POST /api/communities/:id/posts */
+  async createPost(req, res, next) {
+    try {
+      const communityId = parseInt(req.params.id, 10);
+      const studentId = req.user.id;
+      const { content } = req.body;
+
+      let imageUrl = null;
+      if (req.file) {
+        const { getCommunityImageUrl } = require('../shared/providers/storage.provider');
+        imageUrl = getCommunityImageUrl(req.file.filename);
+      }
+
+      const post = await CommunityService.createPost(communityId, studentId, content, imageUrl);
+
+      return res.status(201).json({
+        success: true,
+        message: 'Publicación creada.',
+        data: post,
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+};
+
+module.exports = CommunityController;
