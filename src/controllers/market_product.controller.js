@@ -101,6 +101,41 @@ const MarketProductController = {
       next(error);
     }
   },
+
+  /**
+   * PUT /api/market/:id
+   * Actualiza un producto (solo el dueño).
+   */
+  async update(req, res, next) {
+    try {
+      const studentId = req.user.id;
+      const productId = parseInt(req.params.id, 10);
+      const { title, description, price, location, schedule, category } = req.body;
+
+      let imageUrl;
+      if (req.file) {
+        imageUrl = getMarketImageUrl(req.file.filename);
+      }
+
+      const product = await MarketProductService.updateProduct(productId, studentId, {
+        title,
+        description,
+        price,
+        location,
+        schedule,
+        category,
+        imageUrl,
+      });
+
+      return res.status(200).json({
+        success: true,
+        message: 'Producto actualizado exitosamente.',
+        data: product,
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
 };
 
 module.exports = MarketProductController;

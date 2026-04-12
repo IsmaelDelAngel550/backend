@@ -25,4 +25,7 @@ router.get('/:id', MarketProductController.getById);
 // DELETE /api/market/:id  – eliminar producto
 router.delete('/:id', MarketProductController.delete);
 
+// PUT /api/market/:id     – actualizar producto
+router.put('/:id', uploadMarketImage, MarketProductController.update);
+
 module.exports = router;

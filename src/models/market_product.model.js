@@ -88,6 +88,40 @@ const MarketProductModel = {
   },
 
   /**
+   * Actualiza un producto existente.
+   * @param {number} id
+   * @param {Object} data
+   * @returns {Promise<Object>}
+   */
+  async update(id, { title, description, price, location, schedule, category, imageUrl }) {
+    let sql = `
+      UPDATE market_products
+      SET title = $2,
+          description = $3,
+          price = $4,
+          location = $5,
+          schedule = $6,
+          category = $7,
+          updated_at = NOW()
+    `;
+    const params = [id, title, description, price, location, schedule, category];
+
+    if (imageUrl !== undefined) {
+      if (imageUrl === null) {
+        sql += `, image_url = NULL`;
+      } else {
+        sql += `, image_url = $8`;
+        params.push(imageUrl);
+      }
+    }
+    
+    sql += ` WHERE id = $1 RETURNING *;`;
+    
+    const result = await query(sql, params);
+    return result.rows[0];
+  },
+
+  /**
    * Elimina un producto.
    * @param {number} id
    * @returns {Promise<boolean>}
