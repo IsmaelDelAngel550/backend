@@ -11,8 +11,8 @@ const ChatModel = {
   async findRoom(studentAId, studentBId) {
     const sql = `
       SELECT * FROM chat_rooms
-      WHERE LEAST(student_a_id, student_b_id) = LEAST($1, $2)
-        AND GREATEST(student_a_id, student_b_id) = GREATEST($1, $2)
+      WHERE LEAST(student_a_id, student_b_id) = LEAST($1::int, $2::int)
+        AND GREATEST(student_a_id, student_b_id) = GREATEST($1::int, $2::int)
       LIMIT 1;
     `;
     const result = await query(sql, [studentAId, studentBId]);

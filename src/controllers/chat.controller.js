@@ -9,12 +9,9 @@ const ChatController = {
   async findOrCreateRoom(req, res, next) {
     try {
       const currentUserId = req.user.id;
-      const { sellerId, seller_id, productId, product_id, productName, product_title } = req.body;
-      
-      const finalSellerId = sellerId || seller_id;
-      const finalProductName = productName || product_title;
+      const { sellerId, productName } = req.body;
 
-      if (!finalSellerId) {
+      if (!sellerId) {
         return res.status(400).json({
           success: false,
           message: 'sellerId es obligatorio.',
@@ -23,8 +20,8 @@ const ChatController = {
 
       const room = await ChatService.findOrCreateRoom(
         currentUserId,
-        parseInt(finalSellerId, 10),
-        finalProductName || null
+        parseInt(sellerId, 10),
+        productName || null
       );
 
       return res.status(200).json({
