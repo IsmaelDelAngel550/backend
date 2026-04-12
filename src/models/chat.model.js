@@ -81,7 +81,7 @@ const ChatModel = {
         VALUES ($1, $2, $3, $4)
         RETURNING *
       )
-      SELECT inserted.*, mp.title AS referenced_product_title 
+      SELECT inserted.*, mp.title AS referenced_product_title, mp.description AS referenced_product_description, mp.image_url AS referenced_product_image_url, mp.price AS referenced_product_price
       FROM inserted 
       LEFT JOIN market_products mp ON mp.id = inserted.referenced_product_id;
     `;
@@ -97,7 +97,10 @@ const ChatModel = {
   async findMessages(chatRoomId, limit = 50, offset = 0) {
     const sql = `
       SELECT cm.*, s.first_name, s.last_name, s.profile_photo_path,
-             mp.title as referenced_product_title
+             mp.title as referenced_product_title,
+             mp.description as referenced_product_description,
+             mp.image_url as referenced_product_image_url,
+             mp.price as referenced_product_price
       FROM chat_messages cm
       JOIN students s ON s.id = cm.sender_id
       LEFT JOIN market_products mp ON mp.id = cm.referenced_product_id
