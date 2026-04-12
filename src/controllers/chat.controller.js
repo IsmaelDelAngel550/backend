@@ -72,9 +72,9 @@ const ChatController = {
   async sendMessage(req, res, next) {
     try {
       const roomId = parseInt(req.params.roomId, 10);
-      const { message } = req.body;
+      const { message, referencedProductId } = req.body;
 
-      const newMessage = await ChatService.sendMessage(roomId, req.user.id, message);
+      const newMessage = await ChatService.sendMessage(roomId, req.user.id, message, referencedProductId);
 
       return res.status(201).json({
         success: true,

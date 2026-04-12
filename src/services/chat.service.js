@@ -26,17 +26,16 @@ const ChatService = {
         studentBId: sellerId,
         productId: null, // No product ID as requested by user
       });
-
-      // Inyectar mensaje automático
-      const autoMessage = productName
-        ? `¡Hola! Estoy interesado en tu artículo: ${productName}`
-        : '¡Hola! Me interesa tu publicación.';
-
-      await ChatModel.createMessage({
-        chatRoomId: room.id,
-        senderId: currentUserId,
-        message: autoMessage,
-      });
+      // Comentado para evitar que mande el mensaje automÃ¡tico
+      // const autoMessage = productName
+      //   ? `¡Hola! Estoy interesado en tu artículo: ${productName}`
+      //   : '¡Hola! Me interesa tu publicación.';
+      //
+      // await ChatModel.createMessage({
+      //   chatRoomId: room.id,
+      //   senderId: currentUserId,
+      //   message: autoMessage,
+      // });
     }
 
     return room;
@@ -63,7 +62,7 @@ const ChatService = {
     return ChatModel.findMessages(roomId, limit, offset);
   },
 
-  async sendMessage(roomId, senderId, message) {
+  async sendMessage(roomId, senderId, message, referencedProductId = null) {
     // Verificar acceso
     const room = await ChatModel.findRoomById(roomId);
     if (!room) {
@@ -87,6 +86,7 @@ const ChatService = {
       chatRoomId: roomId,
       senderId,
       message: message.trim(),
+      referencedProductId,
     });
   },
 };

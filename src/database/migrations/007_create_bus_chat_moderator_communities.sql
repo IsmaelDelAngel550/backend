@@ -54,6 +54,7 @@ CREATE TABLE IF NOT EXISTS chat_messages (
     sender_id     INTEGER       NOT NULL
                   REFERENCES students (id) ON DELETE CASCADE,
     message       TEXT          NOT NULL,
+    referenced_product_id INTEGER REFERENCES market_products (id) ON DELETE SET NULL,
     created_at    TIMESTAMP     NOT NULL DEFAULT NOW()
 );
 

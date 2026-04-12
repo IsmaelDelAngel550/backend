@@ -74,13 +74,18 @@ const ChatModel = {
   /**
    * Envía un mensaje.
    */
-  async createMessage({ chatRoomId, senderId, message }) {
+  async createMessage({ chatRoomId, senderId, message, referencedProductId }) {
     const sql = `
-      INSERT INTO chat_messages (chat_room_id, sender_id, message)
-      VALUES ($1, $2, $3)
-      RETURNING *;
+      WITH inserted AS (
+        INSERT INTO chat_messages (chat_room_id, sender_id, message, referenced_product_id)
+        VALUES ($1, $2, $3, $4)
+        RETURNING *
+      )
+      SELECT inserted.*, mp.title AS referenced_product_title 
+      FROM inserted 
+      LEFT JOIN market_products mp ON mp.id = inserted.referenced_product_id;
     `;
-    const result = await query(sql, [chatRoomId, senderId, message]);
+    const result = await query(sql, [chatRoomId, senderId, message, referencedProductId || null]);
     // Also update chat_room updated_at
     await query(`UPDATE chat_rooms SET updated_at = NOW() WHERE id = $1;`, [chatRoomId]);
     return result.rows[0];
@@ -91,9 +96,11 @@ const ChatModel = {
    */
   async findMessages(chatRoomId, limit = 50, offset = 0) {
     const sql = `
-      SELECT cm.*, s.first_name, s.last_name, s.profile_photo_path
+      SELECT cm.*, s.first_name, s.last_name, s.profile_photo_path,
+             mp.title as referenced_product_title
       FROM chat_messages cm
       JOIN students s ON s.id = cm.sender_id
+      LEFT JOIN market_products mp ON mp.id = cm.referenced_product_id
       WHERE cm.chat_room_id = $1
       ORDER BY cm.created_at ASC
       LIMIT $2 OFFSET $3;
