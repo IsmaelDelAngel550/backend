@@ -8,12 +8,14 @@ const CommunityService = {
   /**
    * Crea una comunidad. El creador se convierte automáticamente en miembro.
    */
-  async create(creatorId, { name, category, description, coverImage }) {
+  async create(creatorId, { name, category, description, coverImage, isCourse, courseModules }) {
     if (!name || name.trim().length === 0) {
       const error = new Error('El nombre de la comunidad es obligatorio.');
       error.statusCode = 400;
       throw error;
     }
+
+    const parsedModules = typeof courseModules === 'string' ? JSON.parse(courseModules) : courseModules;
 
     const community = await CommunityModel.create({
       name: name.trim(),
@@ -21,6 +23,8 @@ const CommunityService = {
       category: category || 'General',
       description: description ? description.trim() : null,
       coverImage,
+      isCourse,
+      courseModules: parsedModules,
     });
 
     // El creador se une automáticamente

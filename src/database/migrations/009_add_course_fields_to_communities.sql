@@ -1,0 +1,3 @@
+ALTER TABLE communities 
+ADD COLUMN IF NOT EXISTS is_course BOOLEAN DEFAULT false,
+ADD COLUMN IF NOT EXISTS course_modules JSONB DEFAULT '[]'::jsonb;

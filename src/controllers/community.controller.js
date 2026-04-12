@@ -28,7 +28,7 @@ const CommunityController = {
   async create(req, res, next) {
     try {
       const creatorId = req.user.id;
-      const { name, category, description } = req.body;
+      const { name, category, description, isCourse, courseModules } = req.body;
 
       let coverImage = null;
       if (req.file) {
@@ -41,6 +41,8 @@ const CommunityController = {
         category,
         description,
         coverImage,
+        isCourse: isCourse === 'true' || isCourse === true,
+        courseModules,
       });
 
       return res.status(201).json({

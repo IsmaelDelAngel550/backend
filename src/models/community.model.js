@@ -8,13 +8,16 @@ const CommunityModel = {
   /**
    * Crea una nueva comunidad.
    */
-  async create({ name, creatorId, category, description, coverImage }) {
+  async create({ name, creatorId, category, description, coverImage, isCourse, courseModules }) {
+    const isCourseVal = !!isCourse;
+    const modulesVal = courseModules ? JSON.stringify(courseModules) : '[]';
+
     const sql = `
-      INSERT INTO communities (name, creator_id, category, description, cover_image, members_count)
-      VALUES ($1, $2, $3, $4, $5, 1)
+      INSERT INTO communities (name, creator_id, category, description, cover_image, members_count, is_course, course_modules)
+      VALUES ($1, $2, $3, $4, $5, 1, $6, $7::jsonb)
       RETURNING *;
     `;
-    const result = await query(sql, [name, creatorId, category || 'General', description, coverImage]);
+    const result = await query(sql, [name, creatorId, category || 'General', description, coverImage, isCourseVal, modulesVal]);
     return result.rows[0];
   },
 
