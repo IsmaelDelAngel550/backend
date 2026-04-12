@@ -6,10 +6,10 @@ const ChatModel = require('../models/chat.model');
 
 const ChatService = {
   /**
-   * Busca o crea una sala de chat entre dos estudiantes para un producto.
+   * Busca o crea una sala de chat entre dos estudiantes.
    * Inyecta un mensaje automático al crear la sala.
    */
-  async findOrCreateRoom(currentUserId, sellerId, productId, productName) {
+  async findOrCreateRoom(currentUserId, sellerId, productName) {
     if (currentUserId === sellerId) {
       const error = new Error('No puedes iniciar un chat contigo mismo.');
       error.statusCode = 400;
@@ -17,20 +17,20 @@ const ChatService = {
     }
 
     // Buscar sala existente
-    let room = await ChatModel.findRoom(currentUserId, sellerId, productId);
+    let room = await ChatModel.findRoom(currentUserId, sellerId);
 
     if (!room) {
       // Crear sala nueva
       room = await ChatModel.createRoom({
         studentAId: currentUserId,
         studentBId: sellerId,
-        productId,
+        productId: null, // No product ID as requested by user
       });
 
       // Inyectar mensaje automático
       const autoMessage = productName
         ? `¡Hola! Estoy interesado en tu artículo: ${productName}`
-        : '¡Hola! Me interesa tu producto.';
+        : '¡Hola! Me interesa tu publicación.';
 
       await ChatModel.createMessage({
         chatRoomId: room.id,

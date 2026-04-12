@@ -6,17 +6,16 @@ const { query } = require('../config/database');
 
 const ChatModel = {
   /**
-   * Busca una sala existente entre dos estudiantes para un producto.
+   * Busca una sala existente entre dos estudiantes. Ignorando el producto ya que el chat es per-user.
    */
-  async findRoom(studentAId, studentBId, productId) {
+  async findRoom(studentAId, studentBId) {
     const sql = `
       SELECT * FROM chat_rooms
       WHERE LEAST(student_a_id, student_b_id) = LEAST($1, $2)
         AND GREATEST(student_a_id, student_b_id) = GREATEST($1, $2)
-        AND product_id = $3
       LIMIT 1;
     `;
-    const result = await query(sql, [studentAId, studentBId, productId]);
+    const result = await query(sql, [studentAId, studentBId]);
     return result.rows[0] || null;
   },
 
