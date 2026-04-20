@@ -33,8 +33,8 @@ const CommunityService = {
     return community;
   },
 
-  async getAll(category, limit, offset) {
-    return CommunityModel.findAll(category, limit, offset);
+  async getAll(category, search, limit, offset) {
+    return CommunityModel.findAll(category, search, limit, offset);
   },
 
   async getById(id) {

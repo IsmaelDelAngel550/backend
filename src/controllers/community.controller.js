@@ -8,11 +8,11 @@ const CommunityController = {
   /** GET /api/communities */
   async getAll(req, res, next) {
     try {
-      const { category } = req.query;
+      const { category, search } = req.query;
       const limit = parseInt(req.query.limit, 10) || 50;
       const offset = parseInt(req.query.offset, 10) || 0;
 
-      const communities = await CommunityService.getAll(category || null, limit, offset);
+      const communities = await CommunityService.getAll(category || null, search || null, limit, offset);
 
       return res.status(200).json({
         success: true,

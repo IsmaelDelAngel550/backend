@@ -24,18 +24,25 @@ const CommunityModel = {
   /**
    * Lista comunidades con filtro opcional por categoría.
    */
-  async findAll(category = null, limit = 50, offset = 0) {
+  async findAll(category = null, search = null, limit = 50, offset = 0) {
     let sql = `
       SELECT c.*, s.first_name || ' ' || s.last_name AS creator_name
       FROM communities c
       JOIN students s ON s.id = c.creator_id
+      WHERE 1=1
     `;
     const params = [];
     let paramIndex = 1;
 
     if (category && category !== 'Todas') {
-      sql += ` WHERE c.category = $${paramIndex}`;
+      sql += ` AND c.category = $${paramIndex}`;
       params.push(category);
+      paramIndex++;
+    }
+    
+    if (search && search.trim().length > 0) {
+      sql += ` AND c.name ILIKE $${paramIndex}`;
+      params.push(`%${search.trim()}%`);
       paramIndex++;
     }
 

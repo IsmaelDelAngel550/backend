@@ -47,7 +47,7 @@ const MarketProductController = {
    */
   async getAll(req, res, next) {
     try {
-      const { category } = req.query;
+      const { category, search } = req.query;
       const limit = parseInt(req.query.limit, 10) || 50;
       const offset = parseInt(req.query.offset, 10) || 0;
 

@@ -31,7 +31,7 @@ const MarketProductModel = {
    * @param {number} offset
    * @returns {Promise<Array>}
    */
-  async findAll(category = null, limit = 50, offset = 0) {
+  async findAll(category = null, search = null, limit = 50, offset = 0) {
     let sql = `
       SELECT
         mp.id,
@@ -50,13 +50,21 @@ const MarketProductModel = {
         s.profile_photo_path
       FROM market_products mp
       JOIN students s ON s.id = mp.student_id
+      WHERE 1=1
     `;
     const params = [];
     let paramIndex = 1;
 
     if (category) {
-      sql += ` WHERE mp.category = $${paramIndex}`;
+      sql += ` AND mp.category = $${paramIndex}`;
       params.push(category);
+      paramIndex++;
+    }
+
+    
+    if (search && search.trim().length > 0) {
+      sql += ` AND (mp.title ILIKE $${paramIndex} OR mp.description ILIKE $${paramIndex})`;
+      params.push(`%${search.trim()}%`);
       paramIndex++;
     }
 

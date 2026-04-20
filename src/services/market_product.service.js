@@ -42,7 +42,7 @@ const MarketProductService = {
    * Obtiene todos los productos con filtro opcional por categoría.
    */
   async getAllProducts(category, limit, offset) {
-    return MarketProductModel.findAll(category, limit, offset);
+    return MarketProductModel.findAll(category, search, limit, offset);
   },
 
   /**
