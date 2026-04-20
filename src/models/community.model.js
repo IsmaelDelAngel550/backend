@@ -14,7 +14,7 @@ const CommunityModel = {
 
     const sql = `
       INSERT INTO communities (name, creator_id, category, description, cover_image, members_count, is_course, course_modules)
-      VALUES ($1, $2, $3, $4, $5, 1, $6, $7::jsonb)
+      VALUES ($1, $2, $3, $4, $5, 0, $6, $7::jsonb)
       RETURNING *;
     `;
     const result = await query(sql, [name, creatorId, category || 'General', description, coverImage, isCourseVal, modulesVal]);
