@@ -53,6 +53,7 @@ const MarketProductController = {
 
       const products = await MarketProductService.getAllProducts(
         category || null,
+        search || null,
         limit,
         offset,
       );
