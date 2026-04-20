@@ -73,6 +73,21 @@ const CommunityController = {
     }
   },
 
+  
+  /** GET /api/communities/:id/members */
+  async getMembers(req, res, next) {
+    try {
+      const communityId = parseInt(req.params.id, 10);
+      const members = await CommunityService.getMembers(communityId);
+      return res.status(200).json({
+        success: true,
+        data: members,
+      });
+    } catch (error) {
+      next(error);
+    }
+  },
+
   /** POST /api/communities/:id/join */
   async join(req, res, next) {
     try {

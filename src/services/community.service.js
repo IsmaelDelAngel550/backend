@@ -140,6 +140,17 @@ const CommunityService = {
     });
   },
 
+  
+  async getMembers(communityId) {
+    const community = await CommunityModel.findById(communityId);
+    if (!community) {
+      const error = new Error('Comunidad no encontrada.');
+      error.statusCode = 404;
+      throw error;
+    }
+    return CommunityModel.findMembers(communityId);
+  },
+
   async isMember(communityId, studentId) {
     return CommunityModel.isMember(communityId, studentId);
   },

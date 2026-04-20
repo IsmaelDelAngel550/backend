@@ -160,4 +160,20 @@ const CommunityModel = {
   },
 };
 
+
+  /**
+   * Obtiene los miembros de la comunidad.
+   */
+  async findMembers(communityId) {
+    const sql = `
+      SELECT s.id, s.first_name, s.last_name, s.profile_photo_path
+      FROM community_members cm
+      JOIN students s ON s.id = cm.student_id
+      WHERE cm.community_id = $1
+      ORDER BY cm.joined_at ASC;
+    `;
+    const result = await query(sql, [communityId]);
+    return result.rows;
+  },
+
 module.exports = CommunityModel;

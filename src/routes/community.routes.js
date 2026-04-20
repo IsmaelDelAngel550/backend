@@ -17,6 +17,9 @@ router.get('/', CommunityController.getAll);
 // POST /api/communities — crear comunidad (con imagen)
 router.post('/', uploadCommunityImage, CommunityController.create);
 
+// GET /api/communities/:id/members — listar miembros
+router.get('/:id/members', CommunityController.getMembers);
+
 // GET /api/communities/:id — detalle de comunidad
 router.get('/:id', CommunityController.getById);
 
