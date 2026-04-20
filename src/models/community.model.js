@@ -158,9 +158,6 @@ const CommunityModel = {
     const result = await query(sql, [studentId]);
     return result.rows;
   },
-};
-
-
   /**
    * Obtiene los miembros de la comunidad.
    */
@@ -175,5 +172,6 @@ const CommunityModel = {
     const result = await query(sql, [communityId]);
     return result.rows;
   },
+};
 
 module.exports = CommunityModel;
