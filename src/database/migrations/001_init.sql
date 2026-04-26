@@ -88,3 +88,41 @@ CREATE TRIGGER trg_students_updated_at
     BEFORE UPDATE ON students
     FOR EACH ROW
     EXECUTE FUNCTION set_updated_at();
+
+
+
+
+
+
+
+
+
+
+
+-- COMMUNITY MODERATORS
+CREATE TABLE IF NOT EXISTS community_moderators (
+    community_id INT REFERENCES communities(id) ON DELETE CASCADE,
+    student_id INT REFERENCES students(id) ON DELETE CASCADE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (community_id, student_id)
+);
+
+-- COMMUNITY FOLDERS
+CREATE TABLE IF NOT EXISTS community_folders (
+    id SERIAL PRIMARY KEY,
+    community_id INT REFERENCES communities(id) ON DELETE CASCADE,
+    name VARCHAR(255) NOT NULL,
+    creator_id INT REFERENCES students(id) ON DELETE SET NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- COMMUNITY FILES
+CREATE TABLE IF NOT EXISTS community_files (
+    id SERIAL PRIMARY KEY,
+    folder_id INT REFERENCES community_folders(id) ON DELETE SET NULL,
+    community_id INT REFERENCES communities(id) ON DELETE CASCADE,
+    name VARCHAR(255) NOT NULL,
+    url TEXT NOT NULL,
+    creator_id INT REFERENCES students(id) ON DELETE SET NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

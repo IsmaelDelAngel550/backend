@@ -169,7 +169,22 @@ const deleteFile = (filePath) => {
   }
 };
 
+
+const communityFileStorage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    const dir = path.join(__dirname, '../../../uploads/communities/files');
+    fs.mkdirSync(dir, { recursive: true });
+    cb(null, dir);
+  },
+  filename: function (req, file, cb) {
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
+    cb(null, 'file-' + uniqueSuffix + path.extname(file.originalname));
+  }
+});
+const uploadCommunityFile = multer({ storage: communityFileStorage }).single('communityFile');
+
 module.exports = {
+  uploadCommunityFile,
   uploadRegistrationFiles,
   uploadVoucher,
   uploadPostImage,
