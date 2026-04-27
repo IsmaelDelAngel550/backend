@@ -126,3 +126,25 @@ CREATE TABLE IF NOT EXISTS community_files (
     creator_id INT REFERENCES students(id) ON DELETE SET NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- ALTER COMMUNITIES FOR PRIVACY
+ALTER TABLE communities ADD COLUMN IF NOT EXISTS privacy_mode VARCHAR(50) DEFAULT 'public';
+
+-- COMMUNITY QUESTIONS (Cuestionario)
+CREATE TABLE IF NOT EXISTS community_questions (
+    id SERIAL PRIMARY KEY,
+    community_id INT REFERENCES communities(id) ON DELETE CASCADE,
+    question TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- COMMUNITY JOIN REQUESTS (Solicitudes de ingreso)
+CREATE TABLE IF NOT EXISTS community_join_requests (
+    id SERIAL PRIMARY KEY,
+    community_id INT REFERENCES communities(id) ON DELETE CASCADE,
+    student_id INT REFERENCES students(id) ON DELETE CASCADE,
+    status VARCHAR(20) DEFAULT 'pending', -- pending, accepted, rejected
+    answers JSONB, -- Respuestas al cuestionario en formato JSON
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(community_id, student_id)
+);

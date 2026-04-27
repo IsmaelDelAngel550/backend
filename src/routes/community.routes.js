@@ -56,4 +56,14 @@ router.post('/:id/files', uploadCommunityFile, CommunityExtrasController.createF
 router.delete('/:id/files/:fileId', CommunityExtrasController.deleteFile);
 
 
+
+// Requests & Info
+router.put('/:id/settings', authMiddleware, communityExtrasController.updateSettings);
+router.get('/:id/settings', authMiddleware, communityExtrasController.getSettings);
+router.get('/:id/requests', authMiddleware, communityExtrasController.getRequests);
+router.post('/:id/requests/:requestId/respond', authMiddleware, communityExtrasController.respondRequest);
+router.get('/:id/questions', authMiddleware, communityExtrasController.getQuestions);
+router.post('/:id/join-request', authMiddleware, communityExtrasController.joinCommunity);
+
 module.exports = router;
+

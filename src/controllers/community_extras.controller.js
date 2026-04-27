@@ -127,6 +127,90 @@ const CommunityExtrasController = {
       return res.status(200).json({ success: true, message: 'Archivo eliminado.' });
     } catch (err) { next(err); }
   }
+
+  // --- Requests & Settings ---
+  async updateSettings(req, res, next) {
+    try {
+      const { id } = req.params;
+      const { privacyMode, questions } = req.body;
+      const community = await CommunityModel.findById(id);
+      if (community.creator_id !== req.user.id) return res.status(403).json({success: false, message: 'Sólo creador'});
+      
+      await CommunityExtrasModel.updatePrivacy(id, privacyMode);
+      if (privacyMode === 'private_questionnaire') {
+        await CommunityExtrasModel.saveQuestions(id, questions);
+      }
+      return res.status(200).json({success: true, message: 'Settings updated'});
+    } catch(err) { next(err); }
+  },
+
+  async getSettings(req, res, next) {
+    try {
+      const { id } = req.params;
+      const community = await CommunityModel.findById(id);
+      if (community.creator_id !== req.user.id) return res.status(403).json({success: false, message: 'Sólo creador'});
+      
+      const qs = await CommunityExtrasModel.getQuestions(id);
+      return res.status(200).json({success: true, data: {privacyMode: community.privacy_mode || 'public', questions: qs}});
+    } catch(err) { next(err); }
+  },
+
+  async getRequests(req, res, next) {
+    try {
+      const { id } = req.params;
+      const community = await CommunityModel.findById(id);
+      const isMod = await CommunityExtrasModel.isModerator(id, req.user.id);
+      if (community.creator_id !== req.user.id && !isMod) return res.status(403).json({success: false, message: 'Sólo mods/creador'});
+      
+      const requests = await CommunityExtrasModel.getPendingRequests(id);
+      return res.status(200).json({success: true, data: requests});
+    } catch(err) { next(err); }
+  },
+
+  async respondRequest(req, res, next) {
+    try {
+      const { id, requestId } = req.params;
+      const { action } = req.body; // 'accept' or 'reject'
+      
+      const community = await CommunityModel.findById(id);
+      const isMod = await CommunityExtrasModel.isModerator(id, req.user.id);
+      if (community.creator_id !== req.user.id && !isMod) return res.status(403).json({success: false, message: 'Sólo mods/creador'});
+      
+      const status = action === 'accept' ? 'accepted' : 'rejected';
+      const updated = await CommunityExtrasModel.updateRequestStatus(requestId, status);
+      
+      if (action === 'accept') {
+        await CommunityModel.addMember(id, updated.student_id);
+      }
+      return res.status(200).json({success: true, message: `Request ${status}`});
+    } catch(err) { next(err); }
+  },
+  
+  async getQuestions(req, res, next) {
+    try {
+      const { id } = req.params;
+      const qs = await CommunityExtrasModel.getQuestions(id);
+      return res.status(200).json({success: true, data: qs});
+    } catch(err) { next(err); }
+  },
+  
+  async joinCommunity(req, res, next) {
+    try {
+      const { id } = req.params;
+      const { answers } = req.body;
+      const community = await CommunityModel.findById(id);
+      const privacy = community.privacy_mode || 'public';
+      
+      if (privacy === 'public') {
+        await CommunityModel.addMember(id, req.user.id);
+        return res.status(200).json({success: true, message: 'Unido exitosamente'});
+      } else {
+        await CommunityExtrasModel.createRequest(id, req.user.id, answers || {});
+        return res.status(200).json({success: true, message: 'Solicitud enviada'});
+      }
+    } catch(err) { next(err); }
+  }
 };
+
 
 module.exports = CommunityExtrasController;
