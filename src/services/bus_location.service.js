@@ -39,8 +39,8 @@ const BusLocationService = {
       }
     }
 
-    if (closestDistance > 10.0) {
-      const error = new Error('Para reportar el bus, debes estar a 10 metros o menos de una de las paradas oficiales.');
+    if (closestDistance > 20.0) {
+      const error = new Error('Para reportar el bus, debes estar a 20 metros o menos de una de las paradas oficiales.');
       error.statusCode = 400;
       throw error;
     }
