@@ -126,7 +126,7 @@ const CommunityExtrasController = {
       await CommunityExtrasModel.deleteFile(fileId);
       return res.status(200).json({ success: true, message: 'Archivo eliminado.' });
     } catch (err) { next(err); }
-  }
+  },
 
   // --- Requests & Settings ---
   async updateSettings(req, res, next) {
