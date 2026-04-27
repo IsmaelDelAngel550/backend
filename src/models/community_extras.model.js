@@ -92,7 +92,7 @@ const CommunityExtrasModel = {
     const sql = `SELECT * FROM community_files WHERE id = $1;`;
     const result = await query(sql, [fileId]);
     return result.rows[0];
-  }
+  },
 
 
   // --- Requests & Privacy ---
