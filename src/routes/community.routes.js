@@ -65,5 +65,15 @@ router.post('/:id/requests/:requestId/respond', authMiddleware, CommunityExtrasC
 router.get('/:id/questions', authMiddleware, CommunityExtrasController.getQuestions);
 router.post('/:id/join-request', authMiddleware, CommunityExtrasController.joinCommunity);
 
+
+// --- Posts Interactions ---
+router.get('/:id/posts/:postId/details', authMiddleware, CommunityExtrasController.getPostDetails);
+router.post('/:id/posts/:postId/like', authMiddleware, CommunityExtrasController.toggleLike);
+router.get('/:id/posts/:postId/comments', authMiddleware, CommunityExtrasController.getComments);
+router.post('/:id/posts/:postId/comments', authMiddleware, CommunityExtrasController.addComment);
+router.put('/:id/posts/:postId', authMiddleware, CommunityExtrasController.editPost);
+router.delete('/:id/posts/:postId', authMiddleware, CommunityExtrasController.deletePost);
+
 module.exports = router;
+
 

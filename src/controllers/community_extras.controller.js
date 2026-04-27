@@ -194,6 +194,71 @@ const CommunityExtrasController = {
     } catch(err) { next(err); }
   },
   
+
+
+  // --- POSTS OPERATIONS (Likes, Comments, Edit, Delete) ---
+  async getPostDetails(req, res, next) {
+    try {
+      const { id, postId } = req.params;
+      const stats = await CommunityExtrasModel.getPostStats(postId, req.user.id);
+      return res.status(200).json({ success: true, data: stats });
+    } catch(err) { next(err); }
+  },
+
+  async toggleLike(req, res, next) {
+    try {
+      const { postId } = req.params;
+      const isLiked = await CommunityExtrasModel.toggleLike(postId, req.user.id);
+      return res.status(200).json({ success: true, isLiked });
+    } catch(err) { next(err); }
+  },
+
+  async addComment(req, res, next) {
+    try {
+      const { postId } = req.params;
+      const { content } = req.body;
+      if(!content) return res.status(400).json({success: false, message: 'Falta contenido'});
+      const comment = await CommunityExtrasModel.addComment(postId, req.user.id, content);
+      return res.status(201).json({ success: true, data: comment });
+    } catch(err) { next(err); }
+  },
+
+  async getComments(req, res, next) {
+    try {
+      const { postId } = req.params;
+      const comments = await CommunityExtrasModel.getComments(postId);
+      return res.status(200).json({ success: true, data: comments });
+    } catch(err) { next(err); }
+  },
+  
+  async editPost(req, res, next) {
+    try {
+      const { postId } = req.params;
+      const { content } = req.body;
+      const post = await CommunityExtrasModel.getPostById(postId);
+      if(post.student_id !== req.user.id) return res.status(403).json({success: false, message: 'Sólo autor'});
+      
+      const updated = await CommunityExtrasModel.editPost(postId, content);
+      return res.status(200).json({ success: true, data: updated });
+    } catch(err) { next(err); }
+  },
+  
+  async deletePost(req, res, next) {
+    try {
+      const { id, postId } = req.params;
+      const post = await CommunityExtrasModel.getPostById(postId);
+      const community = await CommunityModel.findById(id);
+      const isMod = await CommunityExtrasModel.isModerator(id, req.user.id);
+      
+      if(post.student_id !== req.user.id && community.creator_id !== req.user.id && !isMod) {
+         return res.status(403).json({success: false, message: 'No tienes permisos'});
+      }
+      
+      await CommunityExtrasModel.deletePost(postId);
+      return res.status(200).json({ success: true, message: 'Eliminado' });
+    } catch(err) { next(err); }
+  },
+
   async joinCommunity(req, res, next) {
     try {
       const { id } = req.params;

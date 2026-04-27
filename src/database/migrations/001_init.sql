@@ -148,3 +148,31 @@ CREATE TABLE IF NOT EXISTS community_join_requests (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(community_id, student_id)
 );
+CREATE TABLE IF NOT EXISTS community_post_likes (
+    post_id INT REFERENCES community_posts(id) ON DELETE CASCADE,
+    student_id INT REFERENCES students(id) ON DELETE CASCADE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (post_id, student_id)
+);
+
+CREATE TABLE IF NOT EXISTS community_post_comments (
+    id SERIAL PRIMARY KEY,
+    post_id INT REFERENCES community_posts(id) ON DELETE CASCADE,
+    student_id INT REFERENCES students(id) ON DELETE CASCADE,
+    content TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS community_post_likes (
+    post_id INT REFERENCES community_posts(id) ON DELETE CASCADE,
+    student_id INT REFERENCES students(id) ON DELETE CASCADE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (post_id, student_id)
+);
+
+CREATE TABLE IF NOT EXISTS community_post_comments (
+    id SERIAL PRIMARY KEY,
+    post_id INT REFERENCES community_posts(id) ON DELETE CASCADE,
+    student_id INT REFERENCES students(id) ON DELETE CASCADE,
+    content TEXT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

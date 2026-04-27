@@ -124,6 +124,76 @@ const CommunityExtrasModel = {
     return res.rows;
   },
 
+  // --- POST LIKES & COMMENTS ---
+  async getPostStats(postId, studentId) {
+    const likesSql = `SELECT COUNT(*) FROM community_post_likes WHERE post_id = $1`;
+    const comSql = `SELECT COUNT(*) FROM community_post_comments WHERE post_id = $1`;
+    const meSql = `SELECT 1 FROM community_post_likes WHERE post_id = $1 AND student_id = $2`;
+    
+    const [likes, coms, me] = await Promise.all([
+      query(likesSql, [postId]),
+      query(comSql, [postId]),
+      query(meSql, [postId, studentId])
+    ]);
+    
+    return {
+      likesCount: parseInt(likes.rows[0].count, 10),
+      commentsCount: parseInt(coms.rows[0].count, 10),
+      isLikedByMe: me.rows.length > 0
+    };
+  },
+
+  async toggleLike(postId, studentId) {
+    const check = await query(`SELECT 1 FROM community_post_likes WHERE post_id = $1 AND student_id = $2`, [postId, studentId]);
+    if (check.rows.length > 0) {
+      await query(`DELETE FROM community_post_likes WHERE post_id = $1 AND student_id = $2`, [postId, studentId]);
+      return false; // unliked
+    } else {
+      await query(`INSERT INTO community_post_likes (post_id, student_id) VALUES ($1, $2)`, [postId, studentId]);
+      return true; // liked
+    }
+  },
+
+  async addComment(postId, studentId, content) {
+    const sql = `
+      INSERT INTO community_post_comments (post_id, student_id, content) 
+      VALUES ($1, $2, $3) RETURNING *;
+    `;
+    const res = await query(sql, [postId, studentId, content]);
+    return res.rows[0];
+  },
+  
+  async getComments(postId) {
+    const sql = `
+      SELECT c.*, s.first_name, s.last_name, s.profile_photo_path 
+      FROM community_post_comments c
+      JOIN students s ON s.id = c.student_id
+      WHERE c.post_id = $1 ORDER BY c.created_at ASC;
+    `;
+    const res = await query(sql, [postId]);
+    return res.rows;
+  },
+  
+  async getPostById(postId) {
+     const sql = `SELECT * FROM community_posts WHERE id = $1`;
+     const res = await query(sql, [postId]);
+     return res.rows[0];
+  },
+
+  async editPost(postId, content) {
+     const sql = `UPDATE community_posts SET content = $1 WHERE id = $2 RETURNING *`;
+     const res = await query(sql, [content, postId]);
+     return res.rows[0];
+  },
+
+  async deletePost(postId) {
+     const sql = `DELETE FROM community_posts WHERE id = $1 RETURNING *`;
+     const res = await query(sql, [postId]);
+     return res.rows[0];
+  },
+  
+  // --- END POST LIKES ---
+
   async createRequest(communityId, studentId, answers) {
     const sql = `
       INSERT INTO community_join_requests (community_id, student_id, answers)
