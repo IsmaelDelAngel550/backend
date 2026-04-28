@@ -54,13 +54,13 @@ const CommunityExtrasModel = {
     const sql = `UPDATE community_folders SET name = $1 WHERE id = $2 RETURNING *;`;
     const result = await query(sql, [name, folderId]);
     return result.rows[0];
-  }
+  },
 
   async updateFile(fileId, name) {
     const sql = `UPDATE community_files SET name = $1 WHERE id = $2 RETURNING *;`;
     const result = await query(sql, [name, fileId]);
     return result.rows[0];
-  }
+  },
 
   async deleteFolder(folderId) {
     const sql = `DELETE FROM community_folders WHERE id = $1 RETURNING *;`;
