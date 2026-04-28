@@ -48,11 +48,13 @@ router.delete('/:id/moderators/:studentId', CommunityExtrasController.removeMode
 // --- Archivos (Folders) ---
 router.get('/:id/folders', CommunityExtrasController.getFolders);
 router.post('/:id/folders', CommunityExtrasController.createFolder);
+router.put('/:id/folders/:folderId', CommunityExtrasController.updateFolder);
 router.delete('/:id/folders/:folderId', CommunityExtrasController.deleteFolder);
 
 // --- Archivos (Files) ---
 router.get('/:id/files', CommunityExtrasController.getFiles);
 router.post('/:id/files', uploadCommunityFile, CommunityExtrasController.createFile);
+router.put('/:id/files/:fileId', CommunityExtrasController.updateFile);
 router.delete('/:id/files/:fileId', CommunityExtrasController.deleteFile);
 
 

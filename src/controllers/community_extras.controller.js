@@ -59,6 +59,40 @@ const CommunityExtrasController = {
     } catch (err) { next(err); }
   },
 
+
+  async updateFolder(req, res, next) {
+    try {
+      const { id, folderId } = req.params;
+      const { name } = req.body;
+      const folder = await CommunityExtrasModel.getFolderById(folderId);
+      if (!folder) return res.status(404).json({ success: false, message: 'Carpeta no encontrada' });
+      const community = await CommunityModel.findById(id);
+      
+      // ONLY the creator of the folder or the creator of the community
+      if (folder.creator_id !== req.user.id && community.creator_id !== req.user.id) {
+        return res.status(403).json({ success: false, message: 'No tienes permisos para editar esta carpeta' });
+      }
+      const updated = await CommunityExtrasModel.updateFolder(folderId, name);
+      return res.status(200).json({ success: true, data: updated });
+    } catch (err) { next(err); }
+  },
+
+  async updateFile(req, res, next) {
+    try {
+      const { id, fileId } = req.params;
+      const { name } = req.body;
+      const file = await CommunityExtrasModel.getFileById(fileId);
+      if (!file) return res.status(404).json({ success: false, message: 'Archivo no encontrado' });
+      const community = await CommunityModel.findById(id);
+
+      if (file.creator_id !== req.user.id && community.creator_id !== req.user.id) {
+        return res.status(403).json({ success: false, message: 'No tienes permisos para editar este archivo' });
+      }
+      const updated = await CommunityExtrasModel.updateFile(fileId, name);
+      return res.status(200).json({ success: true, data: updated });
+    } catch (err) { next(err); }
+  },
+
   async deleteFolder(req, res, next) {
     try {
       const { id, folderId } = req.params; // id = community_id
@@ -68,7 +102,7 @@ const CommunityExtrasController = {
       const community = await CommunityModel.findById(id);
       const isMod = await CommunityExtrasModel.isModerator(id, req.user.id);
       
-      if (folder.creator_id !== req.user.id && community.creator_id !== req.user.id && !isMod) {
+      if (folder.creator_id !== req.user.id && community.creator_id !== req.user.id) {
         return res.status(403).json({ success: false, message: 'No tienes permisos para eliminar esta carpeta' });
       }
 
@@ -119,7 +153,7 @@ const CommunityExtrasController = {
       const community = await CommunityModel.findById(id);
       const isMod = await CommunityExtrasModel.isModerator(id, req.user.id);
       
-      if (file.creator_id !== req.user.id && community.creator_id !== req.user.id && !isMod) {
+      if (file.creator_id !== req.user.id && community.creator_id !== req.user.id) {
         return res.status(403).json({ success: false, message: 'No tienes permisos para eliminar este archivo' });
       }
 
