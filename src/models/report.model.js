@@ -18,8 +18,8 @@ const ReportModel = {
         s2.first_name || ' ' || s2.last_name AS reported_name,
         c.name AS community_name
       FROM system_reports r
-      JOIN students s1 ON s1.id = r.reporter_id
-      JOIN students s2 ON s2.id = r.reported_student_id
+      LEFT JOIN students s1 ON s1.id = r.reporter_id
+      LEFT JOIN students s2 ON s2.id = r.reported_student_id
       LEFT JOIN communities c ON c.id = r.community_id
       ORDER BY r.created_at DESC;
     `;
