@@ -80,7 +80,7 @@ const AuthService = {
     const payload = {
       id: student.id,
       email: student.email,
-      role: 'student',
+      role: student.role || 'student',
     };
     const token = jwt.sign(payload, env.jwt.secret, { expiresIn: env.jwt.expiresIn });
 
@@ -93,6 +93,7 @@ const AuthService = {
         email: student.email,
         profilePhotoPath: student.profile_photo_path || null,
         status: student.status,
+        role: student.role || 'student',
       },
     };
   },

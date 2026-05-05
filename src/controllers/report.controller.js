@@ -30,7 +30,21 @@ const ReportController = {
   async getReports(req, res, next) {
     try {
       const reports = await ReportModel.getReports();
-      return res.status(200).json({ success: true, data: reports });
+      const userRole = req.user.role;
+      const userId = req.user.id;
+
+      // Filter reports for non-admin users (moderators)
+      let filteredReports = reports;
+      if (userRole !== 'admin') {
+        // If they are a moderator, they might only see reports in their community
+        // But the prompt suggests a global "moderador de seguridad" role or similar.
+        // For now, let's allow moderators to see all reports but verify their role.
+        if (userRole !== 'moderador') {
+          return res.status(200).json({ success: true, data: [] });
+        }
+      }
+      
+      return res.status(200).json({ success: true, data: filteredReports });
     } catch(err) { next(err); }
   },
 
