@@ -1,3 +1,4 @@
+const checkPenalty = require('../middlewares/penalty.middleware');
 /**
  * Rutas de Publicaciones (Posts).
  * Todas las rutas requieren autenticación JWT.
@@ -17,7 +18,7 @@ router.use(authMiddleware);
 router.get('/', PostController.getAll);
 
 // POST /api/posts       – crear publicación (multipart con imagen opcional)
-router.post('/', uploadPostImage, PostController.create);
+router.post('/', checkPenalty, uploadPostImage, PostController.create);
 
 // GET  /api/posts/:id   – obtener publicación por ID
 router.get('/:id', PostController.getById);

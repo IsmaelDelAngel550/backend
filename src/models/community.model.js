@@ -70,6 +70,18 @@ const CommunityModel = {
   /**
    * Elimina una comunidad.
    */
+  
+  async advanceTopic(id) {
+    const sql = `
+      UPDATE communities
+      SET current_topic_index = current_topic_index + 1
+      WHERE id = $1
+      RETURNING *;
+    `;
+    const result = await query(sql, [id]);
+    return result.rows[0];
+  },
+
   async delete(id) {
     await query(`DELETE FROM communities WHERE id = $1;`, [id]);
   },

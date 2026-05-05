@@ -1,3 +1,4 @@
+const checkPenalty = require('../middlewares/penalty.middleware');
 /**
  * Rutas de Productos del Marketplace.
  * Todas las rutas requieren autenticación JWT.
@@ -17,7 +18,7 @@ router.use(authMiddleware);
 router.get('/', MarketProductController.getAll);
 
 // POST /api/market        – crear producto (multipart con imagen opcional)
-router.post('/', uploadMarketImage, MarketProductController.create);
+router.post('/', checkPenalty, uploadMarketImage, MarketProductController.create);
 
 // GET  /api/market/:id    – obtener producto por ID
 router.get('/:id', MarketProductController.getById);

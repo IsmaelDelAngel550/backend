@@ -119,6 +119,33 @@ const CommunityController = {
   },
 
   /** DELETE /api/communities/:id */
+  
+  async nextTopic(req, res, next) {
+    try {
+      const { id } = req.params;
+      const community = await CommunityService.getById(id);
+      if (!community) return res.status(404).json({ success: false, message: 'Curso no encontrado' });
+      
+      if (community.creator_id !== req.user.id) {
+        return res.status(403).json({ success: false, message: 'Solo el creador puede avanzar el tema' });
+      }
+      
+      if (!community.is_course) {
+        return res.status(400).json({ success: false, message: 'Esta comunidad no es un curso' });
+      }
+
+      const modules = community.course_modules || [];
+      if (community.current_topic_index >= modules.length - 1) {
+        return res.status(400).json({ success: false, message: 'El curso ya ha finalizado' });
+      }
+
+      const updated = await require('../models/community.model').advanceTopic(id);
+      return res.status(200).json({ success: true, data: updated });
+    } catch(err) {
+      next(err);
+    }
+  },
+
   async delete(req, res, next) {
     try {
       const communityId = parseInt(req.params.id, 10);

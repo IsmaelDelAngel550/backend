@@ -1,3 +1,4 @@
+const checkPenalty = require('../middlewares/penalty.middleware');
 /**
  * Rutas de Comunidades.
  */
@@ -33,12 +34,15 @@ router.delete('/:id/leave', CommunityController.leave);
 // DELETE /api/communities/:id — eliminar (solo creador)
 router.delete('/:id', CommunityController.delete);
 
+// POST /api/communities/:id/next-topic — avanzar tema
+router.post('/:id/next-topic', CommunityController.nextTopic);
+
 
 // GET /api/communities/:id/posts — feed de comunidad
 router.get('/:id/posts', CommunityController.getPosts);
 
 // POST /api/communities/:id/posts — crear post en comunidad (con imagen)
-router.post('/:id/posts', uploadCommunityImage, CommunityController.createPost);
+router.post('/:id/posts', checkPenalty, uploadCommunityImage, CommunityController.createPost);
 
 // --- Moderacion ---
 router.get('/:id/moderators', CommunityExtrasController.getModerators);
@@ -53,7 +57,7 @@ router.delete('/:id/folders/:folderId', CommunityExtrasController.deleteFolder);
 
 // --- Archivos (Files) ---
 router.get('/:id/files', CommunityExtrasController.getFiles);
-router.post('/:id/files', uploadCommunityFile, CommunityExtrasController.createFile);
+router.post('/:id/files', checkPenalty, uploadCommunityFile, CommunityExtrasController.createFile);
 router.put('/:id/files/:fileId', CommunityExtrasController.updateFile);
 router.delete('/:id/files/:fileId', CommunityExtrasController.deleteFile);
 

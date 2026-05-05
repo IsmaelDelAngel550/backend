@@ -170,6 +170,22 @@ const deleteFile = (filePath) => {
 };
 
 
+const EVIDENCE_IMAGE_DIR = path.join(BASE_UPLOAD_DIR, 'evidence_images');
+if (!fs.existsSync(EVIDENCE_IMAGE_DIR)) fs.mkdirSync(EVIDENCE_IMAGE_DIR, { recursive: true });
+
+const evidenceStorage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, EVIDENCE_IMAGE_DIR);
+  },
+  filename: function (req, file, cb) {
+    const timestamp = Date.now();
+    const ext = path.extname(file.originalname);
+    cb(null, `${timestamp}-evidence${ext}`);
+  }
+});
+const uploadEvidenceImage = multer({ storage: evidenceStorage }).single('evidenceImage');
+const getEvidenceImageUrl = (filename) => `${BASE_URL}/uploads/evidence_images/${filename}`;
+
 const communityFileStorage = multer.diskStorage({
   destination: function (req, file, cb) {
     const dir = path.join(__dirname, '../../../uploads/communities/files');
@@ -184,6 +200,8 @@ const communityFileStorage = multer.diskStorage({
 const uploadCommunityFile = multer({ storage: communityFileStorage }).single('communityFile');
 
 module.exports = {
+  uploadEvidenceImage,
+  getEvidenceImageUrl,
   uploadCommunityFile,
   uploadRegistrationFiles,
   uploadVoucher,
