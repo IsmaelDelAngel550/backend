@@ -5,7 +5,14 @@ const ReportController = {
   async createReport(req, res, next) {
     try {
       const reporterId = req.user.id;
-      const { reportedUserId, targetType, targetId, communityId, subject, description } = req.body;
+      const targetType = req.body.targetType;
+      const communityId = req.body.communityId;
+      const subject = req.body.subject;
+      const description = req.body.description;
+      
+      // Frontend sends 'targetId' containing the studentId, and 'targetItemId' containing the actual post/entity ID.
+      const reportedUserId = req.body.reportedUserId || req.body.targetId;
+      const targetId = req.body.targetItemId || req.body.targetId;
       
       let evidenceImage = null;
       if (req.file) {
