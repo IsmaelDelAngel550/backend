@@ -45,7 +45,7 @@ const StudentModel = {
    * @returns {Promise<Object|null>}
    */
   async findById(id) {
-    const sql = `SELECT id, first_name, last_name, email, profile_photo_path, voucher_path, status, created_at, updated_at FROM students WHERE id = $1;`;
+    const sql = `SELECT id, first_name, last_name, email, profile_photo_path, voucher_path, status, penalty_until, created_at, updated_at FROM students WHERE id = $1;`;
     const result = await query(sql, [id]);
     return result.rows[0] || null;
   },

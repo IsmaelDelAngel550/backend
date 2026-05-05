@@ -5,13 +5,14 @@
 const { Router } = require('express');
 const ModeratorController = require('../controllers/moderator.controller');
 const authMiddleware = require('../middlewares/auth.middleware');
+const checkPenalty = require('../middlewares/penalty.middleware');
 
 const router = Router();
 
 router.use(authMiddleware);
 
 // POST /api/moderator/apply — enviar solicitud
-router.post('/apply', ModeratorController.apply);
+router.post('/apply', checkPenalty, ModeratorController.apply);
 
 // GET /api/moderator/applications — listar solicitudes
 router.get('/applications', ModeratorController.getApplications);

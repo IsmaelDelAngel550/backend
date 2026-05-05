@@ -7,6 +7,7 @@
 const { Router } = require('express');
 const ReplyController = require('../controllers/reply.controller');
 const authMiddleware = require('../middlewares/auth.middleware');
+const checkPenalty = require('../middlewares/penalty.middleware');
 
 const router = Router({ mergeParams: true }); // mergeParams para acceder a :postId
 
@@ -17,7 +18,7 @@ router.use(authMiddleware);
 router.get('/', ReplyController.getByPost);
 
 // POST   /api/posts/:postId/replies       – crear respuesta
-router.post('/', ReplyController.create);
+router.post('/', checkPenalty, ReplyController.create);
 
 // PUT    /api/posts/:postId/replies/:id   – actualizar respuesta
 router.put('/:id', ReplyController.update);

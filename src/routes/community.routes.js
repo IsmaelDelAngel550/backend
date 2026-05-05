@@ -17,7 +17,7 @@ router.use(authMiddleware);
 router.get('/', CommunityController.getAll);
 
 // POST /api/communities — crear comunidad (con imagen)
-router.post('/', uploadCommunityImage, CommunityController.create);
+router.post('/', checkPenalty, uploadCommunityImage, CommunityController.create);
 
 // GET /api/communities/:id/members — listar miembros
 router.get('/:id/members', CommunityController.getMembers);
@@ -74,9 +74,9 @@ router.post('/:id/join-request', authMiddleware, CommunityExtrasController.joinC
 
 // --- Posts Interactions ---
 router.get('/:id/posts/:postId/details', authMiddleware, CommunityExtrasController.getPostDetails);
-router.post('/:id/posts/:postId/like', authMiddleware, CommunityExtrasController.toggleLike);
+router.post('/:id/posts/:postId/like', authMiddleware, checkPenalty, CommunityExtrasController.toggleLike);
 router.get('/:id/posts/:postId/comments', authMiddleware, CommunityExtrasController.getComments);
-router.post('/:id/posts/:postId/comments', authMiddleware, CommunityExtrasController.addComment);
+router.post('/:id/posts/:postId/comments', authMiddleware, checkPenalty, CommunityExtrasController.addComment);
 router.put('/:id/posts/:postId', authMiddleware, CommunityExtrasController.editPost);
 router.delete('/:id/posts/:postId', authMiddleware, CommunityExtrasController.deletePost);
 
