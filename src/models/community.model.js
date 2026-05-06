@@ -78,8 +78,8 @@ const CommunityModel = {
       WHERE id = $1
       RETURNING *;
     `;
-    const result = await query(sql, [id]);
-    return result.rows[0];
+    await query(sql, [id]);
+    return this.findById(id);
   },
 
   async delete(id) {

@@ -30,6 +30,15 @@ const CommunityController = {
       const creatorId = req.user.id;
       const { name, category, description, isCourse, courseModules } = req.body;
 
+      let parsedModules = [];
+      if (courseModules) {
+        try {
+          parsedModules = typeof courseModules === 'string' ? JSON.parse(courseModules) : courseModules;
+        } catch(e) {
+          parsedModules = [];
+        }
+      }
+
       let coverImage = null;
       if (req.file) {
         const { getCommunityImageUrl } = require('../shared/providers/storage.provider');
@@ -42,7 +51,7 @@ const CommunityController = {
         description,
         coverImage,
         isCourse: isCourse === 'true' || isCourse === true,
-        courseModules,
+        courseModules: parsedModules,
       });
 
       return res.status(201).json({
