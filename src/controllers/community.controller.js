@@ -135,7 +135,7 @@ const CommunityController = {
       const community = await CommunityService.getById(id);
       if (!community) return res.status(404).json({ success: false, message: 'Curso no encontrado' });
       
-      if (community.creator_id !== req.user.id) {
+      if (Number(community.creator_id) !== Number(req.user.id)) {
         return res.status(403).json({ success: false, message: 'Solo el creador puede avanzar el tema' });
       }
       
@@ -143,8 +143,11 @@ const CommunityController = {
         return res.status(400).json({ success: false, message: 'Esta comunidad no es un curso' });
       }
 
-      const modules = community.course_modules || [];
-      if (community.current_topic_index >= modules.length - 1) {
+      let modules = community.course_modules || [];
+      if (typeof modules === 'string') {
+        try { modules = JSON.parse(modules); } catch(e) { modules = []; }
+      }
+      if (community.current_topic_index >= modules.length) {
         return res.status(400).json({ success: false, message: 'El curso ya ha finalizado' });
       }
 
